@@ -1,0 +1,84 @@
+# Deploy Bhaskar Kaphle's portfolio to GitHub Pages with a custom apex domain.
+#
+# Setup (one-time):
+#   1. Push this repo to GitHub (e.g. github.com/Vaskoor/portfolio).
+#   2. Repo → Settings → Pages → Build and deployment → Source: GitHub Actions.
+#   3. Repo → Settings → Actions → General → Workflow permissions: Read and write.
+#   4. After the first deploy: Repo → Settings → Pages → Custom domain →
+#      enter `bhaskarkaphle.com.np` and tick "Enforce HTTPS".
+#   5. At your registrar (register.com.np) point the apex domain's A records to
+#      GitHub Pages IPs (see https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site)
+#      and add a CNAME for www → <user>.github.io. The bundled `public/CNAME`
+#      file (containing `bhaskarkaphle.com.np`) keeps the custom domain sticky
+#      across deploys.
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow one concurrent deployment.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+        with:
+          # Static export served from a custom apex domain → no base path.
+          enablement: true
+
+      - name: Generate Prisma client (for build-time type safety)
+        run: bun run db:generate
+        continue-on-error: true
+
+      - name: Build static export
+        env:
+          GITHUB_PAGES: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
+          DATABASE_URL: "file:./db/custom.db"
+        run: bun run build:pages
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

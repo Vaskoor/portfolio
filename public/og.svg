@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c1517"/>
+      <stop offset="100%" stop-color="#0a1214"/>
+    </linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="980" cy="120" r="280" fill="url(#glow)"/>
+  <path d="M0 520 L180 360 L320 440 L480 280 L640 420 L820 300 L1000 460 L1200 360 L1200 630 L0 630 Z" fill="#10b981" opacity="0.18"/>
+  <path d="M0 560 L200 440 L360 500 L520 380 L700 500 L880 420 L1080 540 L1200 460 L1200 630 L0 630 Z" fill="#10b981" opacity="0.28"/>
+  <path d="M0 600 L240 520 L440 580 L620 480 L820 580 L1020 520 L1200 580 L1200 630 L0 630 Z" fill="#0a1214"/>
+  <text x="80" y="240" font-family="Georgia, serif" font-size="76" font-weight="700" fill="#f7faf6">Bhaskar Kaphle</text>
+  <text x="84" y="300" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="500" fill="url(#g)">ML/AI &amp; Full-Stack Engineer</text>
+  <text x="84" y="350" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#9bb5b0">Next.js · React · Python · Applied AI · Kathmandu, Nepal</text>
+  <rect x="84" y="400" width="280" height="6" rx="3" fill="url(#g)"/>
+  <g transform="translate(960, 460)">
+    <rect x="-120" y="-30" width="240" height="60" rx="30" fill="#10b981" opacity="0.12" stroke="#10b981" stroke-opacity="0.4"/>
+    <text x="0" y="8" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#10b981">github.com/Vaskoor</text>
+  </g>
+</svg>

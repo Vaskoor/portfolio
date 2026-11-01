@@ -1,0 +1,137 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Default sandbox User + Post models (kept for parity with the project
+// template; not used by Milan).
+// ---------------------------------------------------------------------------
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  title     String
+  content   String?
+  published Boolean  @default(false)
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Milan — AI Dating for Nepal
+// ---------------------------------------------------------------------------
+// Persistence layer so swipes + matches survive server restarts (the previous
+// in-memory engine lost all state on every `bun run dev` restart). The
+// MatchingEngine keeps its in-memory state for hot-path reads, but every
+// recordSwipe() + every match is also written to SQLite here so a fresh
+// engine instance can rehydrate from the database on startup.
+// ---------------------------------------------------------------------------
+
+/** A single swipe event — the unit of the swipe graph. */
+model Swipe {
+  id        String   @id @default(cuid())
+  userId    String
+  profileId String
+  action    String // "accept" | "reject"
+  timestamp DateTime @default(now())
+
+  @@unique([userId, profileId]) // one swipe per (user, profile) pair
+  @@index([userId])
+  @@index([profileId])
+}
+
+/** A mutual match — derived from the swipe graph but stored for fast reads. */
+model Match {
+  id        String   @id @default(cuid())
+  userAId   String
+  userBId   String
+  createdAt DateTime @default(now())
+
+  @@unique([userAId, userBId])
+  @@index([userAId])
+  @@index([userBId])
+}
+
+/** Per-user preferences overlay (mirrors UserPreferences from matching/types). */
+model Preferences {
+  userId           String   @id
+  genderPreference String   @default("both") // "male" | "female" | "both"
+  ageMin           Int      @default(22)
+  ageMax           Int      @default(35)
+  maxDistanceKm    Int      @default(50)
+  interests        String   @default("[]") // JSON-encoded string[]
+  lifestyle        String   @default("{}") // JSON-encoded Partial<Lifestyle>
+  updatedAt        DateTime @updatedAt
+}
+
+/** Persisted profile edits (name, age, bio, city) — keyed by userId. */
+model ProfileEdit {
+  userId    String   @id
+  name      String?
+  age       Int?
+  bio       String?
+  city      String?
+  photo     String?
+  interests String   @default("[]") // JSON-encoded string[]
+  updatedAt DateTime @updatedAt
+}
+
+/** A chat message between two matched users. */
+model Message {
+  id        String   @id @default(cuid())
+  matchId   String // deterministic: sorted "userA|userB"
+  senderId  String
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([matchId])
+  @@index([senderId])
+}
+
+/** A profile report (safety feature). */
+model Report {
+  id        String   @id @default(cuid())
+  reporterId String
+  reportedId String
+  reason    String // "spam" | "fake" | "harassment" | "inappropriate" | "other"
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([reportedId])
+}
+
+// ---------------------------------------------------------------------------
+// Bhaskar Kaphle — Portfolio contact form
+// ---------------------------------------------------------------------------
+
+/** A message submitted via the portfolio contact form. */
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String?
+  message   String
+  budget    String?
+  intent    String   @default("general") // general | hire | collaborate | research
+  ipHash    String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([createdAt])
+}
